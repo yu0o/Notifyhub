@@ -5,9 +5,7 @@
 [![Go](https://img.shields.io/badge/Go-1.23+-00ADD8?logo=go)](https://go.dev/)
 [![Linux](https://img.shields.io/badge/Linux-amd64%20%7C%20arm64-0d1527?logo=linux)](https://github.com/yu0o/Notifyhub/releases)
 [![Alpine](https://img.shields.io/badge/Alpine-musl%20ready-0d597f?logo=alpine-linux)](https://www.alpinelinux.org/)
-[![Single binary](https://img.shields.io/badge/Deploy-single%20binary-ff5a36)](https://github.com/yu0o/Notifyhub)
-[![GitHub](https://img.shields.io/badge/GitHub-yu0o%2FNotifyhub-181717?logo=github)](https://github.com/yu0o/Notifyhub)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 
 ![概览](docs/preview-v2-overview.png)
 
@@ -41,6 +39,16 @@
 - 最近 Webhook IP 诊断卡
 - 桌面 / 手机自适应面板
 - 右上角 GitHub 仓库入口
+
+## 界面预览
+
+消息列表与详情：
+
+![消息](docs/preview-v2-messages.png)
+
+手机端：
+
+<img src="docs/preview-v2-mobile-overview.png" width="360" alt="手机概览">
 
 ## 快速开始：单文件便携模式
 
@@ -273,41 +281,6 @@ X-Forwarded-For 的第一个有效 IP
 
 查询会把来源 IP 发给第三方接口；不想暴露时可在防火墙层禁用出站。
 
-## 构建
-
-需要 Go 1.23+：
-
-```sh
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-  go build -trimpath -buildvcs=false -ldflags '-s -w' \
-  -o bin/notifyhub-lite-linux-amd64 .
-
-CGO_ENABLED=0 GOOS=linux GOARCH=arm64 \
-  go build -trimpath -buildvcs=false -ldflags '-s -w' \
-  -o bin/notifyhub-lite-linux-arm64 .
-```
-
-SQLite 驱动使用 `modernc.org/sqlite`，不依赖 CGO，因此 Alpine musl 与 glibc 发行版都能直接运行。
-
-## GitHub Actions 自动发布
-
-仓库内置 [`.github/workflows/release.yml`](.github/workflows/release.yml)：
-
-- 推送 `v*` 标签时自动构建
-- amd64 / arm64 并行编译
-- `go mod verify` + `go vet`
-- `CGO_ENABLED=0` 静态编译
-- 直接上传裸二进制到 GitHub Release，不打包 zip
-- 生成 `checksums.txt`
-
-发布新版本：
-
-```sh
-git tag v2.5
-git push origin v2.5
-```
-
-下载 Release 中的单个二进制即可运行；`amd64` 与 `arm64` 各是一个独立单文件。
 
 ## 命令行参数
 
@@ -374,27 +347,6 @@ v1 不保存历史消息；v2 从升级后开始记录。
 └── docs/                    # 界面预览
 ```
 
-## 界面预览
-
-消息列表与详情：
-
-![消息](docs/preview-v2-messages.png)
-
-手机端：
-
-<img src="docs/preview-v2-mobile-overview.png" width="360" alt="手机概览">
-
-## 仓库描述
-
-GitHub 仓库右上角 About 可直接填写：
-
-> 轻量单文件 Webhook 转邮件服务：SQLite 消息库、模板自动识别、可视化面板、登录保护，支持 Alpine/Linux amd64/arm64。
-
-Suggested topics：
-
-```text
-webhook smtp golang sqlite alpine self-hosted notify single-binary
-```
 
 ## License
 
