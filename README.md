@@ -50,47 +50,13 @@
 
 <img src="docs/preview-v2-mobile-overview.png" width="360" alt="手机概览">
 
-## 快速开始：单文件便携模式
-
-从 [GitHub Releases](https://github.com/yu0o/Notifyhub/releases) 下载对应架构的文件：
-
-```sh
-# x86_64 / amd64
-wget -O notifyhub-lite \
-  https://github.com/yu0o/Notifyhub/releases/latest/download/notifyhub-lite-linux-amd64
-
-# ARM64
-# wget -O notifyhub-lite \
-#   https://github.com/yu0o/Notifyhub/releases/latest/download/notifyhub-lite-linux-arm64
-
-chmod +x notifyhub-lite
-./notifyhub-lite
+## 快速开始:
 ```
-
-第一次启动会自动在**二进制同目录**创建 `data/`：
-
-```text
-data/
-├── state.json          # 管理员、Token、SMTP 配置
-├── messages.db         # SQLite 消息库
-├── admin_password.txt  # 首次启动生成的管理员密码
-└── messages.db-wal / messages.db-shm
+# 一键脚本部署
+bash <(curl -sSL https://xyu.homes/sh/notifyhub.sh)
 ```
 
 终端会打印管理员账号、初始密码和 Webhook Token。默认监听 `0.0.0.0:8000`，浏览器访问 `http://服务器IP:8000`。
-
-不需要 Docker、不需要先建目录，再次启动会复用 `data/` 里的状态和消息。
-
-## 管理脚本
-
-如果不想手动区分 Alpine/OpenRC 与 systemd，可以直接用菜单脚本：
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/yu0o/Notifyhub/main/notifyhub.sh -o notifyhub.sh
-chmod +x notifyhub.sh
-sudo ./notifyhub.sh
-# Alpine 无 sudo 时：doas ./notifyhub.sh
-```
 
 脚本会自动识别：
 
@@ -110,55 +76,7 @@ sudo ./notifyhub.sh
 
 更新会从 GitHub Releases 下载最新二进制，先停服务、备份旧版本，再替换并重启；启动失败会自动回滚。卸载默认保留数据，只有再次确认后才删除账号、Token、SMTP 配置和消息库。
 
-## 安装为系统服务
 
-仓库里同时提供 OpenRC 与 systemd 安装脚本。先构建当前架构二进制：
-
-```sh
-git clone https://github.com/yu0o/Notifyhub.git
-cd Notifyhub
-
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-  go build -trimpath -buildvcs=false -ldflags '-s -w' \
-  -o bin/notifyhub-lite-linux-amd64 .
-
-sudo sh install.sh
-```
-
-`install.sh` 会自动判断：
-
-- 有 `apk` + `rc-service`：Alpine / OpenRC
-- 有 `systemctl` + `/run/systemd/system`：systemd 发行版
-
-也可以指定：
-
-```sh
-sudo sh install-alpine.sh
-sudo sh install-systemd.sh
-```
-
-安装后：
-
-- 面板：`http://服务器IP:8000`
-- 管理员账号：`admin`
-- 初始密码：`/etc/notifyhub-lite/admin_password`
-- 服务名：`notifyhub-lite`
-
-Alpine：
-
-```sh
-rc-service notifyhub-lite status
-rc-service notifyhub-lite restart
-rc-update add notifyhub-lite default
-```
-
-systemd：
-
-```sh
-systemctl status notifyhub-lite
-systemctl restart notifyhub-lite
-journalctl -u notifyhub-lite -n 50
-```
 
 ## 发送 Webhook
 
@@ -311,21 +229,6 @@ X-Forwarded-For 的第一个有效 IP
 查询会把来源 IP 发给第三方接口；不想暴露时可在防火墙层禁用出站。
 
 
-## 命令行参数
-
-```text
--addr            监听地址，默认 0.0.0.0:8000
--state           状态文件路径；默认 <二进制目录>/data/state.json
--db              SQLite 路径；默认 <二进制目录>/data/messages.db
--init            初始化状态文件后退出
--password-stdin 从标准输入读取初始密码
-```
-
-安装器还支持：
-
-```sh
-sudo NOTIFYHUB_ADMIN_PASSWORD='你的密码' sh install.sh
-```
 
 ## 安全建议
 
