@@ -89,6 +89,7 @@ data/
 curl -fsSL https://raw.githubusercontent.com/yu0o/Notifyhub/main/notifyhub.sh -o notifyhub.sh
 chmod +x notifyhub.sh
 sudo ./notifyhub.sh
+# Alpine 无 sudo 时：doas ./notifyhub.sh
 ```
 
 脚本会自动识别：
