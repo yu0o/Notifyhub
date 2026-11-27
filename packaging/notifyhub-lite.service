@@ -1,0 +1,27 @@
+[Unit]
+Description=NotifyHub Lite - Webhook to SMTP gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=notifyhub
+Group=notifyhub
+Environment=HOST=0.0.0.0
+Environment=PORT=8000
+Environment=STATE_FILE=/var/lib/notifyhub-lite/state.json
+Environment=DB_FILE=/var/lib/notifyhub-lite/messages.db
+Environment=TZ=Asia/Shanghai
+EnvironmentFile=-/etc/default/notifyhub-lite
+ExecStart=/bin/sh -c 'exec /usr/local/bin/notifyhub-lite -addr "${HOST}:${PORT}" -state "${STATE_FILE}" -db "${DB_FILE}"'
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/notifyhub-lite /var/log/notifyhub-lite
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

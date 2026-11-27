@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build linux/${{ matrix.arch }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch:
+          - amd64
+          - arm64
+    env:
+      CGO_ENABLED: "0"
+      GOOS: linux
+      GOARCH: ${{ matrix.arch }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+          cache-dependency-path: go.sum
+
+      - name: Verify and build static binary
+        run: |
+          set -euo pipefail
+          go mod verify
+          go vet ./...
+          mkdir -p dist
+          go build -trimpath -buildvcs=false -ldflags "-s -w" \
+            -o "dist/notifyhub-lite-linux-${GOARCH}" .
+          file "dist/notifyhub-lite-linux-${GOARCH}"
+          sha256sum "dist/notifyhub-lite-linux-${GOARCH}" \
+            > "dist/notifyhub-lite-linux-${GOARCH}.sha256"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: notifyhub-lite-linux-${{ matrix.arch }}
+          path: |
+            dist/notifyhub-lite-linux-${{ matrix.arch }}
+            dist/notifyhub-lite-linux-${{ matrix.arch }}.sha256
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all binaries
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate combined checksums
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum notifyhub-lite-linux-* > checksums.txt
+          ls -lh
+
+      - name: Publish release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/notifyhub-lite-linux-amd64
+            dist/notifyhub-lite-linux-arm64
+            dist/checksums.txt
+          generate_release_notes: true

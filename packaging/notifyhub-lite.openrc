@@ -1,0 +1,34 @@
+#!/sbin/openrc-run
+
+name="NotifyHub Lite"
+description="Webhook to SMTP notification gateway"
+
+[ -f "/etc/conf.d/${RC_SVCNAME}" ] && . "/etc/conf.d/${RC_SVCNAME}"
+
+HOST="${HOST:-127.0.0.1}"
+PORT="${PORT:-8000}"
+STATE_FILE="${STATE_FILE:-/var/lib/notifyhub-lite/state.json}"
+DB_FILE="${DB_FILE:-/var/lib/notifyhub-lite/messages.db}"
+RUN_USER="${RUN_USER:-notifyhub}"
+TZ="${TZ:-Asia/Shanghai}"
+export TZ
+
+command="/usr/local/bin/notifyhub-lite"
+command_args="-addr ${HOST}:${PORT} -state ${STATE_FILE} -db ${DB_FILE}"
+command_user="${RUN_USER}"
+directory="/var/lib/notifyhub-lite"
+
+supervisor="supervise-daemon"
+respawn_delay=5
+respawn_max=0
+output_log="/var/log/notifyhub-lite/notifyhub-lite.log"
+error_log="/var/log/notifyhub-lite/notifyhub-lite.err"
+pidfile="/run/notifyhub-lite.pid"
+
+depend need net
+
+start_pre() {
+	checkpath --directory --mode 0750 --owner "${command_user}" "${directory}"
+	checkpath --file --mode 0640 --owner "${command_user}" "${output_log}"
+	checkpath --file --mode 0640 --owner "${command_user}" "${error_log}"
+}

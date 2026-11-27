@@ -1,0 +1,19 @@
+# Build outputs
+/bin/
+/dist/
+
+# Portable mode data
+/data/
+
+# Local release archives
+*.zip
+*.tar.gz
+
+# SQLite runtime files
+*.db
+*.db-shm
+*.db-wal
+
+# Local environment
+.DS_Store
+.env
