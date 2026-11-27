@@ -81,6 +81,34 @@ data/
 
 不需要 Docker、不需要先建目录，再次启动会复用 `data/` 里的状态和消息。
 
+## 管理脚本
+
+如果不想手动区分 Alpine/OpenRC 与 systemd，可以直接用菜单脚本：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/yu0o/Notifyhub/main/notifyhub.sh -o notifyhub.sh
+chmod +x notifyhub.sh
+sudo ./notifyhub.sh
+```
+
+脚本会自动识别：
+
+- 当前架构：`amd64` / `arm64`
+- 初始化系统：OpenRC / systemd
+- 安装时询问是否使用 GitHub 加速地址（直接回车走直连）
+- 安装后自动注册服务并设置开机自启
+
+菜单：
+
+```text
+1) 安装
+2) 卸载
+3) 更新
+0) 退出
+```
+
+更新会从 GitHub Releases 下载最新二进制，先停服务、备份旧版本，再替换并重启；启动失败会自动回滚。卸载默认保留数据，只有再次确认后才删除账号、Token、SMTP 配置和消息库。
+
 ## 安装为系统服务
 
 仓库里同时提供 OpenRC 与 systemd 安装脚本。先构建当前架构二进制：
@@ -343,6 +371,7 @@ v1 不保存历史消息；v2 从升级后开始记录。
 │   └── static/              # CSS / JS / 图标
 ├── packaging/               # OpenRC / systemd 配置
 ├── install*.sh              # 安装脚本
+├── notifyhub.sh             # 交互式安装/卸载/更新管理脚本
 ├── .github/workflows/       # GitHub Actions 发布
 └── docs/                    # 界面预览
 ```
