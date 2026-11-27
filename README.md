@@ -7,6 +7,7 @@
 [![Alpine](https://img.shields.io/badge/Alpine-musl%20ready-0d597f?logo=alpine-linux)](https://www.alpinelinux.org/)
 [![Single binary](https://img.shields.io/badge/Deploy-single%20binary-ff5a36)](https://github.com/yu0o/Notifyhub)
 [![GitHub](https://img.shields.io/badge/GitHub-yu0o%2FNotifyhub-181717?logo=github)](https://github.com/yu0o/Notifyhub)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ![概览](docs/preview-v2-overview.png)
 
@@ -394,6 +395,10 @@ Suggested topics：
 ```text
 webhook smtp golang sqlite alpine self-hosted notify single-binary
 ```
+
+## License
+
+MIT License，详见 [LICENSE](LICENSE)。Copyright (c) 2026 李安之。
 
 ---
 
